@@ -149,14 +149,20 @@ export function createWorld(host) {
 
  /* the Hall of Fame frames on the back wall */
  const gold=M('#c9a14a',{metalness:.85,roughness:.3});
+ /* brushed gold with a soft sheen, so the frames catch the light like real gilt */
+ const goldTex=ctex(256,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#ecd08a');gr.addColorStop(.35,'#b8892f');gr.addColorStop(.6,'#f2dc98');gr.addColorStop(1,'#8c6322');g.fillStyle=gr;g.fillRect(0,0,w,h);for(let k=0;k<240;k++){g.strokeStyle=`rgba(255,240,190,${.04+rnd()*.08})`;g.lineWidth=.6+rnd();const y=rnd()*h;g.beginPath();g.moveTo(0,y);g.lineTo(w,y+(rnd()-.5)*6);g.stroke()}});
+ const goldM=M('#ffffff',{map:goldTex,metalness:.9,roughness:.28});
  const frames=projects.map((p,i)=>{
   const g=new T.Group(),x=(i-(projects.length-1)/2)*.78;g.position.set(x,1.9,-10.96);S.add(g);
-  box(.58,.72,.035,gold,0,0,0,g);
+  box(.6,.74,.06,goldM,0,0,0,g);
+  box(.52,.66,.012,M('#2a2118',{roughness:.8}),0,0,.03,g,false);
   box(.5,.64,.01,M('#f6f1e6',{roughness:.9}),0,0,.02,g,false);
   const c=document.createElement('canvas');c.width=400;c.height=500;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=aniso;
   const img=new Image();img.onload=()=>{const x=c.getContext('2d');x.fillStyle='#f6f1e6';x.fillRect(0,0,400,500);const sc=Math.min(400/img.width,500/img.height),w=img.width*sc,h=img.height*sc;x.drawImage(img,(400-w)/2,(500-h)/2,w,h);t.needsUpdate=true};
   img.src=p.img||'data:image/svg+xml,'+encodeURIComponent(art(p).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" '));
   const pic=new T.Mesh(new T.PlaneGeometry(.4,.5),new T.MeshStandardMaterial({map:t,roughness:.5}));pic.position.z=.027;g.add(pic);
+  /* glass in front of the picture: a faint reflection, so it reads as framed glass */
+  const glass=new T.Mesh(new T.PlaneGeometry(.5,.64),new T.MeshPhysicalMaterial({color:'#ffffff',transparent:true,opacity:.13,roughness:.04,metalness:0,clearcoat:1,clearcoatRoughness:.03,depthWrite:false}));glass.position.z=.045;g.add(glass);
   const spot=new T.SpotLight('#fff0d6',.0,3,.5,.6);spot.position.set(x,2.9,-10.3);spot.target=g;S.add(spot);
   g.userData={fi:i,spot};return g});
 
