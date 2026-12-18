@@ -309,7 +309,7 @@ function frame(now){
   clock=now/1000;
   if(hover&&hover.userData.ci!==undefined&&state.scene==='room'){hover.rotation.y=hover.userData.rot+Math.sin(clock*3.2)*.2;ring.material.opacity=.55+Math.sin(clock*5)*.3}
   const seated=state.scene==='seated'||state.scene==='viewing';
-  frames.forEach(f=>{const tgt=seated&&hover===f?1.08:1;f.scale.setScalar(f.scale.x+(tgt-f.scale.x)*.15);f.userData.spot.intensity+=((seated?(hover===f?2.2:1.1):.4)-f.userData.spot.intensity)*.08});
+  frames.forEach(f=>{f.rotation.y+=((f.userData.ry||0)-f.rotation.y)*.18;const tgt=seated&&hover===f?1.08:1;f.scale.setScalar(f.scale.x+(tgt-f.scale.x)*.15);f.userData.spot.intensity+=((seated?(hover===f?2.2:1.1):.4)-f.userData.spot.intensity)*.08});
   if(state.scene!=='bye'&&(!LOW||now-lastDraw>33)){lastDraw=now;cam.fov=baseFov*zf;cam.updateProjectionMatrix();cam.lookAt(look);R.render(S,cam)}
  }
  requestAnimationFrame(frame);
@@ -343,7 +343,14 @@ function frame(now){
  }
  cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const o=pick(e);if(o!==hover)setHover(o,e);else if(o){tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px'}});
  cv.addEventListener('pointerleave',()=>setHover(null));
- cv.addEventListener('click',e=>{const o=pick(e);if(!o)return;
+/* seated: press a frame and drag sideways to push it open to the left or right; it springs back when you let go */
+ let drag=null,dragged=false;
+ cv.style.touchAction='none';
+ cv.addEventListener('pointerdown',e=>{dragged=false;if(state.scene!=='seated')return;const o=pick(e);if(o&&o.userData.fi!==undefined)drag={f:o,x:e.clientX}});
+ cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6)dragged=true;if(dragged)drag.f.userData.ry=Math.max(-.7,Math.min(.7,dx*.012))});
+ const endDrag=()=>{if(drag){drag.f.userData.ry=0;drag=null}};
+ cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+ cv.addEventListener('click',e=>{if(dragged){dragged=false;return}const o=pick(e);if(!o)return;
   if(o===frontLeaf)return api.enter();
   setHover(null);
   if(o===leaf)return leave();
