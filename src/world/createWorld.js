@@ -311,7 +311,7 @@ function frame(now){
   if(hover&&hover.userData.ci!==undefined&&state.scene==='room'){hover.rotation.y=hover.userData.rot+Math.sin(clock*3.2)*.2;ring.material.opacity=.55+Math.sin(clock*5)*.3}
   const seated=state.scene==='seated'||state.scene==='viewing';
   frames.forEach(f=>{f.position.y=1.9+(state.scene==='seated'?Math.sin(clock*1.4+f.userData.fi*1.1)*.014:0);const tgt=seated&&hover===f?1.08:1;f.scale.setScalar(f.scale.x+(tgt-f.scale.x)*.15);f.userData.spot.intensity+=((seated?(hover===f?2.2:1.1):.4)-f.userData.spot.intensity)*.08});
-  if(state.scene!=='bye'&&(!LOW||now-lastDraw>33)){lastDraw=now;cam.fov=baseFov*zf;cam.updateProjectionMatrix();if(state.scene!=='seated')panTarget=0;panX+=((state.scene==='seated'?panTarget:0)-panX)*.12;const dv=look.clone().sub(cam.position).applyAxisAngle(UP,panX);cam.lookAt(cam.position.clone().add(dv));R.render(S,cam)}
+  if(state.scene!=='bye'&&(!LOW||now-lastDraw>33)){lastDraw=now;cam.fov=baseFov*zf;cam.updateProjectionMatrix();if(!canPan())panTarget=0;panX+=((canPan()?panTarget:0)-panX)*.12;const dv=look.clone().sub(cam.position).applyAxisAngle(UP,panX);cam.lookAt(cam.position.clone().add(dv));R.render(S,cam)}
  }
  requestAnimationFrame(frame);
 
@@ -346,8 +346,9 @@ function frame(now){
  cv.addEventListener('pointerleave',()=>setHover(null));
 /* seated: drag anywhere on the room (frames included) to turn the view left or right, so you can see the other side and the door */
  let dragged=false,sw=null;
- cv.addEventListener('pointerdown',e=>{dragged=false;if(state.scene!=='seated')return;sw={x:e.clientX,y:e.clientY,pan0:panTarget}});
- cv.addEventListener('pointermove',e=>{if(!sw||state.scene!=='seated')return;const dx=e.clientX-sw.x;if(Math.abs(dx)>6)dragged=true;if(dragged)panTarget=Math.max(-1.1,Math.min(1.1,sw.pan0-dx*.004))});
+ const canPan=()=>['room','seated','standing'].includes(state.scene);
+ cv.addEventListener('pointerdown',e=>{dragged=false;if(!canPan())return;sw={x:e.clientX,y:e.clientY,pan0:panTarget}});
+ cv.addEventListener('pointermove',e=>{if(!sw||!canPan())return;const dx=e.clientX-sw.x;if(Math.abs(dx)>6)dragged=true;if(dragged)panTarget=Math.max(-1.1,Math.min(1.1,sw.pan0-dx*.004))});
  cv.addEventListener('pointerup',()=>{sw=null});cv.addEventListener('pointercancel',()=>{sw=null});
  cv.addEventListener('click',e=>{if(dragged){dragged=false;return}const o=pick(e);if(!o)return;
   if(o===frontLeaf)return api.enter();
