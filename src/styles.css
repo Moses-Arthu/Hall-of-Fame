@@ -90,3 +90,5 @@ body[data-s=seated] .seatbar{opacity:1;visibility:visible;transform:translate(-5
  .gallery>div+div{margin-top:14px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+
+.plaque p{white-space:pre-line}

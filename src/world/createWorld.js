@@ -330,14 +330,16 @@ function frame(now){
   const hit=hits[0];if(!hit)return null;
   const o=rootOf(hit.object);
   return o&&pickables().includes(o)?o:null}
+ let doorT=0;
  function setHover(o,e){
   if(hover&&hover!==o&&hover.userData.ci!==undefined)hover.rotation.y=hover.userData.rot;
   const was=hover;hover=o;
-  if(was===leaf&&o!==leaf)api.exitOut();
+  if(was===leaf&&o!==leaf){clearTimeout(doorT);api.exitOut()}
   if(was===frontLeaf&&o!==frontLeaf)api.frontOut();
   cv.style.cursor=o?'pointer':'';
   ring.visible=!!(o&&o.userData.ci!==undefined);if(ring.visible)ring.position.set(o.position.x,.006,o.position.z);
-  if(o===leaf&&(state.scene==='room'||state.scene==='seated'))api.exitIn();
+  /* the door opens only after a short steady hover, so brushing past it does not open it */
+  if(o===leaf&&(state.scene==='room'||state.scene==='seated')){clearTimeout(doorT);doorT=setTimeout(()=>{if(hover===leaf)api.exitIn()},250)}
   if(o===frontLeaf&&state.scene==='porch')api.frontIn();
   tip.classList.toggle('on',!!o);
   if(o&&e){tip.textContent=o===frontLeaf?'Step inside':o===leaf?'Exit door: stay a moment to leave':o.userData.ci!==undefined?'Take a seat':'View '+projects[o.userData.fi].title;tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px'}
