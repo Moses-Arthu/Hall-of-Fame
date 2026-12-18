@@ -102,6 +102,7 @@ export default function App() {
     })
     worldRef.current = world
     applyScene('porch')
+    requestAnimationFrame(() => requestAnimationFrame(() => canvasRef.current?.classList.add('ready')))
     return () => {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
