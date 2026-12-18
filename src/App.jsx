@@ -19,7 +19,7 @@ export default function App() {
   const [sub, setSub] = useState(0)
   const [stepN, setStepN] = useState(0)
   const [hint, setHint] = useState(hintText[0])
-  const [loading, setLoading] = useState('Building the Hall of Fame…')
+  const [loading, setLoading] = useState('')
   const [fadeOn, setFadeOn] = useState(false)
 
   // Refs hold the latest values for the scene and for keyboard handlers.
