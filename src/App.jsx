@@ -178,7 +178,7 @@ export default function App() {
               <h2>{p.title}</h2>
               <div className="who">{p.who} · {p.year}</div>
               {p.award && <div className="award">{p.award}</div>}
-              <p>{p.text}</p>
+              <p>{p.captions ? p.captions[sub] : p.text}</p>
               <ul className="tags">{p.tags.map((t) => <li key={t}>{t}</li>)}</ul>
             </div>
             {p.more && (
