@@ -346,10 +346,13 @@ function frame(now){
 /* seated: press a frame and drag sideways to push it open to the left or right; it springs back when you let go */
  let drag=null,dragged=false;
  cv.style.touchAction='none';
- cv.addEventListener('pointerdown',e=>{dragged=false;if(state.scene!=='seated')return;const o=pick(e);if(o&&o.userData.fi!==undefined)drag={f:o,x:e.clientX}});
+ let sw=null;
+ cv.addEventListener('pointerdown',e=>{dragged=false;if(state.scene!=='seated')return;const o=pick(e);const on=!!(o&&o.userData.fi!==undefined);sw={x:e.clientX,y:e.clientY,t:performance.now(),on};if(on)drag={f:o,x:e.clientX}});
+ /* seated: a quick swipe left or right on the room moves to the next or previous project */
+ const swipeEnd=(e)=>{const s=sw;sw=null;if(!s||s.on||state.scene!=='seated')return;const dx=e.clientX-s.x,dy=e.clientY-s.y;if(performance.now()-s.t>600||Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;dragged=true;const n=projects.length,i=state.idx;state.idx=(i+(dx<0?1:n-1))%n;setScene('viewing')};
  cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6)dragged=true;if(dragged)drag.f.userData.ry=Math.max(-.7,Math.min(.7,dx*.012))});
  const endDrag=()=>{if(drag){drag.f.userData.ry=0;drag=null}};
- cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+ cv.addEventListener('pointerup',e=>{endDrag();swipeEnd(e)});cv.addEventListener('pointercancel',endDrag);
  cv.addEventListener('click',e=>{if(dragged){dragged=false;return}const o=pick(e);if(!o)return;
   if(o===frontLeaf)return api.enter();
   setHover(null);

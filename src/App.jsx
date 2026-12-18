@@ -30,6 +30,7 @@ export default function App() {
   const canvasRef = useRef(null)
   const tipRef = useRef(null)
   const galleryRef = useRef(null)
+  const swipe = useRef(null)
 
   const setIdxBoth = (i) => { idxRef.current = i; setIdx(i) }
   const setSubBoth = (k) => { subRef.current = k; setSub(k) }
@@ -91,7 +92,7 @@ export default function App() {
       getScene: () => sceneRef.current,
       setScene: applyScene,
       getIdx: () => idxRef.current,
-      selectProject: (i) => setIdxBoth(i),
+      selectProject: (i) => { setIdxBoth(i); setSubBoth(0) },
       steps: (n) => stepTo(n),
       hint: (t) => setHint(t),
       leave,
@@ -152,7 +153,14 @@ export default function App() {
       </div>
 
       <section className={'gallery' + (viewing ? ' on' : '')} id="gallery" ref={galleryRef}
-        aria-label="Hall of Fame gallery" aria-hidden={!viewing}>
+        aria-label="Hall of Fame gallery" aria-hidden={!viewing}
+        onPointerDown={(e) => { swipe.current = { x: e.clientX, y: e.clientY, t: performance.now() } }}
+        onPointerUp={(e) => {
+          const s = swipe.current; swipe.current = null
+          if (!s || performance.now() - s.t > 700 || e.target.closest('.thumbs, .strip')) return
+          const dx = e.clientX - s.x, dy = e.clientY - s.y
+          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1)
+        }}>
         <div className="viewer">
           <button className="nav" aria-label="Previous project" onClick={() => go(-1)}>‹</button>
           <article className="piece">
