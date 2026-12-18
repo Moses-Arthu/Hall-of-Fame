@@ -358,7 +358,9 @@ function frame(now){
   if(o.userData.fi!==undefined){state.idx=o.userData.fi;setScene('viewing')}});
 
  /* how far to zoom in once seated: enough that all five frames fit the screen width, never more than the desktop zoom */
- const seatZoom=()=>{const asp=cv.clientWidth/Math.max(1,cv.clientHeight);const need=2*Math.atan(.32/asp)*180/PI;return Math.min(1,Math.max(.58,need/(asp<1?70:52)))};
+ /* the frames' width grows with how many there are, so the fit widens with them (5 frames fit exactly as before) */
+ const FIT=.32*((projects.length-1)/2*.78+.32)/(2*.78+.32);
+ const seatZoom=()=>{const asp=cv.clientWidth/Math.max(1,cv.clientHeight);const need=2*Math.atan(FIT/asp)*180/PI;return Math.min(1,Math.max(.58,need/(asp<1?70:52)))};
 
  const api={
   /* stand outside on the path, everything back in its place */
