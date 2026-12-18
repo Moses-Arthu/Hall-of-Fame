@@ -68,16 +68,18 @@ export default function App() {
     else if (s === 'room') out()
   }
 
+  // Arrows loop through the photos of the open frame, then start again at the first.
+  // A frame with a single picture moves on to the next frame instead.
   function go(d) {
     const p = projects[idxRef.current]
     if (p.more) {
-      const n = subRef.current + d
-      if (n >= 0 && n < p.more.length) { setSubBoth(n); return }
+      const n = p.more.length
+      setSubBoth((subRef.current + d + n) % n)
+      return
     }
     const ni = (idxRef.current + d + projects.length) % projects.length
-    const q = projects[ni]
     setIdxBoth(ni)
-    setSubBoth(d > 0 || !q.more ? 0 : q.more.length - 1)
+    setSubBoth(0)
   }
 
   // Build the 3D world once, then start on the porch.
