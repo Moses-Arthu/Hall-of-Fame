@@ -155,7 +155,6 @@ export function createWorld(host) {
  const frames=projects.map((p,i)=>{
   const g=new T.Group(),x=(i-(projects.length-1)/2)*.78;g.position.set(x,1.9,-10.96);S.add(g);
   box(.6,.74,.06,goldM,0,0,0,g);
-  box(.52,.66,.012,M('#2a2118',{roughness:.8}),0,0,.03,g,false);
   box(.5,.64,.01,M('#f6f1e6',{roughness:.9}),0,0,.02,g,false);
   const c=document.createElement('canvas');c.width=400;c.height=500;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=aniso;
   const img=new Image();img.onload=()=>{const x=c.getContext('2d');x.fillStyle='#f6f1e6';x.fillRect(0,0,400,500);const sc=Math.min(400/img.width,500/img.height),w=img.width*sc,h=img.height*sc;x.drawImage(img,(400-w)/2,(500-h)/2,w,h);t.needsUpdate=true};
