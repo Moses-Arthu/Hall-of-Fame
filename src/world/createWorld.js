@@ -374,7 +374,9 @@ function frame(now){
    tween(1000,k=>c.position.lerpVectors(u.home,out,k));spin(c,u.rot,500);
    camTo(standAt,V(u.home.x,.75,u.home.z).addScaledVector(u.fwd,.6),1600,()=>{
     $('hint').textContent='Sitting down…';
-    const seat=out.clone().add(V(0,1.15,.06));
+    /* on a tall phone screen, sit the view higher and a little further back so the chair beside you and the table don't fill the picture */
+    const tall=cv.clientWidth/Math.max(1,cv.clientHeight)<1;
+    const seat=out.clone().add(V(0,1.15+(tall?.45:0),.06));if(tall)seat.addScaledVector(u.fwd,-.3);
     spin(c,PI,1300);const zT=seatZoom();tween(1500,k=>zf=1-(1-zT)*k);
     camTo(seat,FR,1500,()=>setScene('seated'));
    },true);
