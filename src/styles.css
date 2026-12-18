@@ -92,3 +92,5 @@ body[data-s=seated] .seatbar{opacity:1;visibility:visible;transform:translate(-5
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
 
 .plaque p{white-space:pre-line}
+
+.award{color:#e3b553;font-weight:600;margin:.35rem 0 .5rem;font-size:.95em}

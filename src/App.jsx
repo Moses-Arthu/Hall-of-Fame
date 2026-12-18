@@ -177,6 +177,7 @@ export default function App() {
               <span className="count">{idx + 1} of {projects.length}</span>
               <h2>{p.title}</h2>
               <div className="who">{p.who} · {p.year}</div>
+              {p.award && <div className="award">{p.award}</div>}
               <p>{p.text}</p>
               <ul className="tags">{p.tags.map((t) => <li key={t}>{t}</li>)}</ul>
             </div>
