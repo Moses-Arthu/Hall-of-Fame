@@ -299,7 +299,8 @@ export function createWorld(host) {
  let mode=1;const setMode=k=>{mode=k;front.intensity=1.05*k;sun.intensity=1.25-.6*k;porchLamp.intensity=.45*k};setMode(1);
  const modeTo=(k,d)=>{const m0=mode;tween(d,e=>setMode(m0+(k-m0)*e))};
 
- let hover=null,seatC=null,clock=0,baseFov=52,zf=1;
+ let hover=null,seatC=null,clock=0,baseFov=52,zf=1,panX=0,panTarget=0;
+ const UP=new T.Vector3(0,1,0);
  function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;baseFov=w/h<1?70:52}
  const ro=new ResizeObserver(size);ro.observe(cv);
  let lastDraw=0;
@@ -309,8 +310,8 @@ function frame(now){
   clock=now/1000;
   if(hover&&hover.userData.ci!==undefined&&state.scene==='room'){hover.rotation.y=hover.userData.rot+Math.sin(clock*3.2)*.2;ring.material.opacity=.55+Math.sin(clock*5)*.3}
   const seated=state.scene==='seated'||state.scene==='viewing';
-  frames.forEach(f=>{f.rotation.y+=((f.userData.ry||0)-f.rotation.y)*.18;const tgt=seated&&hover===f?1.08:1;f.scale.setScalar(f.scale.x+(tgt-f.scale.x)*.15);f.userData.spot.intensity+=((seated?(hover===f?2.2:1.1):.4)-f.userData.spot.intensity)*.08});
-  if(state.scene!=='bye'&&(!LOW||now-lastDraw>33)){lastDraw=now;cam.fov=baseFov*zf;cam.updateProjectionMatrix();cam.lookAt(look);R.render(S,cam)}
+  frames.forEach(f=>{f.rotation.y+=((f.userData.ry||0)-f.rotation.y)*.18;f.position.y=1.9+(state.scene==='seated'?Math.sin(clock*1.4+f.userData.fi*1.1)*.014:0);const tgt=seated&&hover===f?1.08:1;f.scale.setScalar(f.scale.x+(tgt-f.scale.x)*.15);f.userData.spot.intensity+=((seated?(hover===f?2.2:1.1):.4)-f.userData.spot.intensity)*.08});
+  if(state.scene!=='bye'&&(!LOW||now-lastDraw>33)){lastDraw=now;cam.fov=baseFov*zf;cam.updateProjectionMatrix();if(state.scene!=='seated')panTarget=0;panX+=((state.scene==='seated'?panTarget:0)-panX)*.12;const dv=look.clone().sub(cam.position).applyAxisAngle(UP,panX);cam.lookAt(cam.position.clone().add(dv));R.render(S,cam)}
  }
  requestAnimationFrame(frame);
 
@@ -347,12 +348,11 @@ function frame(now){
  let drag=null,dragged=false;
  cv.style.touchAction='none';
  let sw=null;
- cv.addEventListener('pointerdown',e=>{dragged=false;if(state.scene!=='seated')return;const o=pick(e);const on=!!(o&&o.userData.fi!==undefined);sw={x:e.clientX,y:e.clientY,t:performance.now(),on};if(on)drag={f:o,x:e.clientX}});
- /* seated: a quick swipe left or right on the room moves to the next or previous project */
- const swipeEnd=(e)=>{const s=sw;sw=null;if(!s||s.on||state.scene!=='seated')return;const dx=e.clientX-s.x,dy=e.clientY-s.y;if(performance.now()-s.t>600||Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;dragged=true;const n=projects.length,i=state.idx;state.idx=(i+(dx<0?1:n-1))%n;setScene('viewing')};
+ cv.addEventListener('pointerdown',e=>{dragged=false;if(state.scene!=='seated')return;const o=pick(e);const on=!!(o&&o.userData.fi!==undefined);sw={x:e.clientX,y:e.clientY,pan0:panTarget,on};if(on)drag={f:o,x:e.clientX}});
  cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6)dragged=true;if(dragged)drag.f.userData.ry=Math.max(-.7,Math.min(.7,dx*.012))});
  const endDrag=()=>{if(drag){drag.f.userData.ry=0;drag=null}};
- cv.addEventListener('pointerup',e=>{endDrag();swipeEnd(e)});cv.addEventListener('pointercancel',endDrag);
+ cv.addEventListener('pointerup',e=>{endDrag();sw=null});
+ cv.addEventListener('pointermove',e=>{if(!sw||sw.on||drag||state.scene!=='seated')return;const dx=e.clientX-sw.x;if(Math.abs(dx)>6)dragged=true;if(dragged)panTarget=Math.max(-1.1,Math.min(1.1,sw.pan0-dx*.004))});cv.addEventListener('pointercancel',endDrag);
  cv.addEventListener('click',e=>{if(dragged){dragged=false;return}const o=pick(e);if(!o)return;
   if(o===frontLeaf)return api.enter();
   setHover(null);
