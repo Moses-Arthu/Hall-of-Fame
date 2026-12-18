@@ -18,12 +18,13 @@ export function createWorld(host) {
  $('loading').remove();
  const T=THREE,PI=Math.PI;
  const cv=$('gl');
- const LOW=matchMedia('(pointer:coarse), (max-width:820px)').matches||(navigator.hardwareConcurrency||8)<=4;
- const R=new T.WebGLRenderer({canvas:cv,antialias:!LOW,powerPreference:'low-power'});
- R.setPixelRatio(Math.min(devicePixelRatio,LOW?1:2));
+ /* same full-quality look on every device: sharp render, shadows and lights, smooth frame rate */
+ const LOW=false;
+ const R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+ R.setPixelRatio(Math.min(devicePixelRatio,2));
  R.outputColorSpace=T.SRGBColorSpace;
  R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.82;
- R.shadowMap.enabled=!LOW;R.shadowMap.type=T.PCFSoftShadowMap;
+ R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
  const S=new T.Scene();S.background=new T.Color('#dfe3e6');
  const cam=new T.PerspectiveCamera(52,1,.04,80);
  const aniso=R.capabilities.getMaxAnisotropy();
