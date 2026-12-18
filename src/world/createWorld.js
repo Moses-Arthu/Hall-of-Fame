@@ -319,6 +319,11 @@ function frame(now){
  const ray=new T.Raycaster(),ptr=new T.Vector2(),tip=$('tip');
  const pickables=()=>state.scene==='porch'?[frontLeaf]:state.scene==='room'?[...chairs.filter(c=>c.userData.sit),leaf]:state.scene==='seated'?[...frames,leaf]:[];
  function pick(e){
+  /* the front door is judged by its closed outline on screen, so it opens only while the pointer is over the door and does not flicker as it swings */
+  if(state.scene==='porch'){const cr=cv.getBoundingClientRect();const xs=[],ys=[];
+   for(const [x,y] of [[-.5,0],[.49,0],[-.5,2.19],[.49,2.19]]){const v=new T.Vector3(x,y,2).project(cam);xs.push((v.x+1)/2*cr.width);ys.push((1-v.y)/2*cr.height)}
+   const px=e.clientX-cr.left,py=e.clientY-cr.top;
+   return px>=Math.min(...xs)&&px<=Math.max(...xs)&&py>=Math.min(...ys)&&py<=Math.max(...ys)?frontLeaf:null}
   const r=cv.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);
   /* the nearest thing the pointer really touches decides: a chair, the table or a wall in front of a door blocks it */
  const inSeat=(o)=>{for(let x=o;x;x=x.parent)if(x===seatC)return true;return false};
